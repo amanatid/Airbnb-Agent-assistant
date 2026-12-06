@@ -123,13 +123,13 @@ type Message = {
 };
 
 const WELCOME =
-  "Connect Google Calendar, then ask about today's agenda, create a Meet, or reschedule something.";
+  "I can help manage your Airbnb reservations, check upcoming stays, and keep your booking records in sync. What would you like to do?";
 
 const SUGGESTIONS = [
-  "What's on today?",
-  "What's on tomorrow?",
-  "Find a free slot tomorrow morning",
-  "Create a meeting on 20th aug and keep the time as 10am for 30 minutes and keep sangammukherjee1996@gmail as attendee",
+  "Show my upcoming reservations",
+  "Who is checking in this week?",
+  "Register a new reservation",
+  "Change or cancel a reservation",
 ];
 
 function WelcomeMessage(): Message {
@@ -167,8 +167,8 @@ function ChatPanel({ sessionToken, connections, footer }: Props) {
 
   console.log(threads)
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, progress]);
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, progress, running, loadingThread]);
 
   function startNewChat() {
     if (running) return;
@@ -457,6 +457,7 @@ function ChatPanel({ sessionToken, connections, footer }: Props) {
                     
                     )
                   } 
+                  <div ref={bottomRef} />
                     </div>
               )} 
             </div>       
