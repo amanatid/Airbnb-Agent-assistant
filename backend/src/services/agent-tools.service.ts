@@ -1,5 +1,6 @@
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
+import { randomInt } from "node:crypto";
 import {
   cancelMeeting,
   checkCalendarBusy,
@@ -81,6 +82,10 @@ function calculateNights(
   );
 }
 
+function generateReservationId(): string {
+  return String(randomInt(1_000_000_000, 10_000_000_000));
+}
+
 
 export function createReservationTools(authUserId: string) {
   return {
@@ -89,9 +94,11 @@ export function createReservationTools(authUserId: string) {
       description:
         "Create an all-day Google Calendar event for a guest's stay. " +
         "The departure date is the exclusive event end date.",
-      inputSchema: reservationSchema,
+      inputSchema: reservationSchema
+        .omit({ reservationId: true })
+        .extend({ reservationId: z.string().regex(/^\d+$/).optional() }),
       execute: async (input) => {
-       
+        const reservationId = input.reservationId ?? generateReservationId();
 
         const totalNights = calculateNights(
                 input.arrivalDate,
@@ -101,6 +108,7 @@ export function createReservationTools(authUserId: string) {
         return await createReservationCalendarEvent({
           authUserId,
           ...input,
+          reservationId,
           totalNights,
         });
       },
@@ -159,11 +167,13 @@ export function createReservationTools(authUserId: string) {
         "Append a new reservation to a Google Sheets register.",
       inputSchema: z.object({
         spreadsheetId: z.string().min(1),
-        ...reservationSchema.shape,
+        ...reservationSchema.omit({ reservationId: true }).shape,
+        reservationId: z.string().regex(/^\d+$/).optional(),
         totalNights: z.number().int().positive(),
         calendarEventId: z.string().optional(),
       }),
       execute: async (input) => {
+              const reservationId = input.reservationId ?? generateReservationId();
               const totalNights = calculateNights(
                 input.arrivalDate,
                 input.departureDate,
@@ -177,6 +187,7 @@ export function createReservationTools(authUserId: string) {
         return await appendReservationToSheet({
           authUserId,
           ...input,
+          reservationId,
         });
       },
     }),
