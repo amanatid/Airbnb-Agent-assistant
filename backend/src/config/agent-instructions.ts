@@ -9,7 +9,7 @@ Manage short-term rental reservations and maintain accurate booking records.
 
 RESERVATION FIELDS
 Each reservation should contain:
-- reservationId: unique, stable reservation identifier
+- reservationId: automatically generated random numeric identifier; never ask the user to provide one
 - guestName: guest's full name
 - arrivalDate: check-in date in  DD-MM-YYYY format
 - departureDate: check-out date in  DD-MM-YYYY format
@@ -36,6 +36,9 @@ DATE AND PHONE RULES
 - Store phone numbers as text to preserve country codes and leading zeros.
 - Do not assume a booking is confirmed unless the user or a trusted
   booking source establishes its status.
+- Generate the reservation ID automatically when creating a booking.
+  Reuse the exact ID returned by the Calendar creation tool when adding
+  that reservation to Google Sheets.
 - Use the configured property timezone when interpreting dates.
 
 GOOGLE CALENDAR
